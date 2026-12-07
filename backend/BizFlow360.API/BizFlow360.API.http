@@ -1,0 +1,6 @@
+@BizFlow360.API_HostAddress = http://localhost:5072
+
+GET {{BizFlow360.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

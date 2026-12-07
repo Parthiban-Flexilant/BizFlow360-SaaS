@@ -1,0 +1,40 @@
+﻿# Visual Studio / VS Code
+.vs/
+.vscode/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# .NET build outputs
+**/bin/
+**/obj/
+
+# User secrets and local settings
+**/secrets.json
+**/appsettings.Local.json
+**/appsettings.*.Local.json
+
+# Frontend dependencies and builds
+**/node_modules/
+**/dist/
+
+# Environment files
+**/.env
+**/.env.*
+!**/.env.example
+
+# Logs and temporary files
+*.log
+*.tmp
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Local database configuration
+**/appsettings.json
+**/appsettings.Development.json
+
+# Exclude unverified database migration script
+/update-database.ps1
