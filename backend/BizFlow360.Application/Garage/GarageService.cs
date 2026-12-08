@@ -1,3 +1,4 @@
+using System.Net.Mail;
 using BizFlow360.Application.Common.Exceptions;
 using BizFlow360.Application.Common.Interfaces;
 using BizFlow360.Domain.Common;
@@ -66,7 +67,7 @@ public sealed class GarageService : IGarageService
         CancellationToken cancellationToken = default)
     {
         var orgId = RequireOrganizationId();
-        ValidateCustomerFields(request.Name, request.Phone);
+        ValidateCustomerFields(request.Name, request.Phone, request.Email, request.Address, request.Notes);
 
         var customer = GarageCustomer.Create(
             orgId,
@@ -88,7 +89,7 @@ public sealed class GarageService : IGarageService
         CancellationToken cancellationToken = default)
     {
         var orgId = RequireOrganizationId();
-        ValidateCustomerFields(request.Name, request.Phone);
+        ValidateCustomerFields(request.Name, request.Phone, request.Email, request.Address, request.Notes);
 
         var customer = await _repository.GetCustomerByIdAsync(orgId, customerId, cancellationToken)
             ?? throw new NotFoundException(nameof(GarageCustomer), customerId);
@@ -116,7 +117,7 @@ public sealed class GarageService : IGarageService
         CancellationToken cancellationToken = default)
     {
         var orgId = RequireOrganizationId();
-        ValidateVehicleFields(request.RegistrationNumber, request.Make, request.Model, request.Year);
+        ValidateVehicleFields(request.RegistrationNumber, request.Make, request.Model, request.Year, request.FuelType);
 
         var customer = await _repository.GetCustomerByIdAsync(orgId, request.CustomerId, cancellationToken)
             ?? throw new NotFoundException(nameof(GarageCustomer), request.CustomerId);
@@ -150,7 +151,7 @@ public sealed class GarageService : IGarageService
         CancellationToken cancellationToken = default)
     {
         var orgId = RequireOrganizationId();
-        ValidateVehicleFields(request.RegistrationNumber, request.Make, request.Model, request.Year);
+        ValidateVehicleFields(request.RegistrationNumber, request.Make, request.Model, request.Year, request.FuelType);
 
         var vehicle = await _repository.GetVehicleByIdAsync(orgId, vehicleId, cancellationToken)
             ?? throw new NotFoundException(nameof(GarageVehicle), vehicleId);
@@ -214,7 +215,7 @@ public sealed class GarageService : IGarageService
         CancellationToken cancellationToken = default)
     {
         var orgId = RequireOrganizationId();
-        ValidateJobCardFields(request.Complaint, request.Items);
+        ValidateJobCardFields(request.Complaint, request.Diagnosis, request.TechnicianName, request.Items);
 
         // Validate BranchId against current organization (or select main/first active branch if omitted)
         Guid branchId;
@@ -280,12 +281,12 @@ public sealed class GarageService : IGarageService
         CancellationToken cancellationToken = default)
     {
         var orgId = RequireOrganizationId();
-        ValidateJobCardFields(request.Complaint, request.Items);
+        ValidateJobCardFields(request.Complaint, request.Diagnosis, request.TechnicianName, request.Items);
 
         var jobCard = await _repository.GetJobCardByIdAsync(orgId, jobCardId, cancellationToken)
             ?? throw new NotFoundException(nameof(GarageJobCard), jobCardId);
 
-        var items = request.Items.Select(i => (i.ItemType, i.Description, i.Quantity, i.UnitPrice));
+        var items = (request.Items ?? []).Select(i => (i.ItemType, i.Description, i.Quantity, i.UnitPrice));
         jobCard.UpdateDetails(
             request.Complaint,
             request.Diagnosis,
@@ -312,6 +313,14 @@ public sealed class GarageService : IGarageService
             throw new ValidationException(new Dictionary<string, string[]>
             {
                 [nameof(request.Status)] = ["Invalid job card status."]
+            });
+        }
+
+        if (!string.IsNullOrWhiteSpace(request.Note) && request.Note.Trim().Length > 500)
+        {
+            throw new ValidationException(new Dictionary<string, string[]>
+            {
+                [nameof(request.Note)] = ["Status note cannot exceed 500 characters."]
             });
         }
 
@@ -361,6 +370,14 @@ public sealed class GarageService : IGarageService
             });
         }
 
+        if (!string.IsNullOrWhiteSpace(request.Reference) && request.Reference.Trim().Length > 120)
+        {
+            throw new ValidationException(new Dictionary<string, string[]>
+            {
+                [nameof(request.Reference)] = ["Payment reference cannot exceed 120 characters."]
+            });
+        }
+
         var jobCard = await _repository.GetJobCardByIdAsync(orgId, jobCardId, cancellationToken)
             ?? throw new NotFoundException(nameof(GarageJobCard), jobCardId);
 
@@ -384,39 +401,93 @@ public sealed class GarageService : IGarageService
         return $"{prefix}-{utcNow:yyyyMMdd}-{suffix}";
     }
 
-    private static void ValidateCustomerFields(string name, string phone)
+    private static void ValidateCustomerFields(
+        string name,
+        string phone,
+        string? email,
+        string? address,
+        string? notes)
     {
         var errors = new Dictionary<string, string[]>();
         if (string.IsNullOrWhiteSpace(name))
             errors["Name"] = ["Customer name is required."];
+        else if (name.Trim().Length > 150)
+            errors["Name"] = ["Customer name cannot exceed 150 characters."];
+
         if (string.IsNullOrWhiteSpace(phone))
             errors["Phone"] = ["Customer phone is required."];
+        else if (phone.Trim().Length > 30)
+            errors["Phone"] = ["Customer phone cannot exceed 30 characters."];
+
+        if (!string.IsNullOrWhiteSpace(email))
+        {
+            var trimmedEmail = email.Trim();
+            if (trimmedEmail.Length > 256)
+                errors["Email"] = ["Email cannot exceed 256 characters."];
+            else if (!MailAddress.TryCreate(trimmedEmail, out _))
+                errors["Email"] = ["Invalid email address format."];
+        }
+
+        if (!string.IsNullOrWhiteSpace(address) && address.Trim().Length > 350)
+            errors["Address"] = ["Address cannot exceed 350 characters."];
+
+        if (!string.IsNullOrWhiteSpace(notes) && notes.Trim().Length > 1000)
+            errors["Notes"] = ["Notes cannot exceed 1000 characters."];
 
         if (errors.Count > 0)
             throw new ValidationException(errors);
     }
 
-    private static void ValidateVehicleFields(string registrationNumber, string make, string model, int? year)
+    private static void ValidateVehicleFields(
+        string registrationNumber,
+        string make,
+        string model,
+        int? year,
+        string? fuelType)
     {
         var errors = new Dictionary<string, string[]>();
         if (string.IsNullOrWhiteSpace(registrationNumber))
             errors["RegistrationNumber"] = ["Registration number is required."];
+        else if (registrationNumber.Trim().Length > 30)
+            errors["RegistrationNumber"] = ["Registration number cannot exceed 30 characters."];
+
         if (string.IsNullOrWhiteSpace(make))
             errors["Make"] = ["Vehicle make is required."];
+        else if (make.Trim().Length > 80)
+            errors["Make"] = ["Vehicle make cannot exceed 80 characters."];
+
         if (string.IsNullOrWhiteSpace(model))
             errors["Model"] = ["Vehicle model is required."];
+        else if (model.Trim().Length > 80)
+            errors["Model"] = ["Vehicle model cannot exceed 80 characters."];
+
         if (year.HasValue && (year.Value < 1900 || year.Value > 2100))
             errors["Year"] = ["Vehicle year must be between 1900 and 2100."];
+
+        if (!string.IsNullOrWhiteSpace(fuelType) && fuelType.Trim().Length > 40)
+            errors["FuelType"] = ["Fuel type cannot exceed 40 characters."];
 
         if (errors.Count > 0)
             throw new ValidationException(errors);
     }
 
-    private static void ValidateJobCardFields(string complaint, IReadOnlyList<GarageJobCardItemInput>? items)
+    private static void ValidateJobCardFields(
+        string complaint,
+        string? diagnosis,
+        string? technicianName,
+        IReadOnlyList<GarageJobCardItemInput>? items)
     {
         var errors = new Dictionary<string, string[]>();
         if (string.IsNullOrWhiteSpace(complaint))
             errors["Complaint"] = ["Customer complaint is required."];
+        else if (complaint.Trim().Length > 1000)
+            errors["Complaint"] = ["Customer complaint cannot exceed 1000 characters."];
+
+        if (!string.IsNullOrWhiteSpace(diagnosis) && diagnosis.Trim().Length > 2000)
+            errors["Diagnosis"] = ["Diagnosis cannot exceed 2000 characters."];
+
+        if (!string.IsNullOrWhiteSpace(technicianName) && technicianName.Trim().Length > 120)
+            errors["TechnicianName"] = ["Technician name cannot exceed 120 characters."];
 
         if (items is not null)
         {
@@ -427,6 +498,8 @@ public sealed class GarageService : IGarageService
                     errors[$"Items[{i}].ItemType"] = ["Invalid line item type."];
                 if (string.IsNullOrWhiteSpace(item.Description))
                     errors[$"Items[{i}].Description"] = ["Line item description is required."];
+                else if (item.Description.Trim().Length > 250)
+                    errors[$"Items[{i}].Description"] = ["Line item description cannot exceed 250 characters."];
                 if (item.Quantity <= 0m)
                     errors[$"Items[{i}].Quantity"] = ["Quantity must be greater than zero."];
                 if (item.UnitPrice < 0m)

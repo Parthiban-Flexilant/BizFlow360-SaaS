@@ -153,7 +153,7 @@ public sealed class GarageJobCard : AuditableEntity, IOrganizationScoped
         ExpectedDeliveryUtc = expectedDeliveryUtc;
 
         _items.Clear();
-        foreach (var item in items)
+        foreach (var item in items ?? [])
         {
             _items.Add(GarageJobCardItem.Create(
                 OrganizationId,

@@ -218,8 +218,11 @@ export const CustomersPage: React.FC = () => {
     }
 
     const parsedYear = vehYear.trim() ? Number(vehYear.trim()) : null;
-    if (parsedYear !== null && (Number.isNaN(parsedYear) || parsedYear < 1900 || parsedYear > 2100)) {
-      setVehFormError('Vehicle year must be between 1900 and 2100.');
+    if (
+      parsedYear !== null &&
+      (Number.isNaN(parsedYear) || !Number.isInteger(parsedYear) || parsedYear < 1900 || parsedYear > 2100)
+    ) {
+      setVehFormError('Vehicle year must be a whole number between 1900 and 2100.');
       return;
     }
 
@@ -250,6 +253,15 @@ export const CustomersPage: React.FC = () => {
         editingVehicle ? 'Vehicle updated' : 'Vehicle registered',
         `${res.data.registrationNumber} (${res.data.make} ${res.data.model})`
       );
+      const savedVehicle = res.data;
+      setSelectedCustomer((prev) => {
+        if (!prev || prev.id !== vehicleCustomer.id) return prev;
+        const existing = prev.vehicles ?? [];
+        const updatedVehicles = editingVehicle
+          ? existing.map((v) => (v.id === savedVehicle.id ? savedVehicle : v))
+          : [savedVehicle, ...existing];
+        return { ...prev, vehicles: updatedVehicles };
+      });
       setVehicleModalOpen(false);
       await loadCustomers(page, searchQuery);
     } catch (err: unknown) {

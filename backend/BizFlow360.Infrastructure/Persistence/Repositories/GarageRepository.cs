@@ -39,7 +39,7 @@ public sealed class GarageRepository : IGarageRepository
     {
         return await _db.Branches
             .AsNoTracking()
-            .FirstOrDefaultAsync(b => b.OrganizationId == organizationId && b.Id == branchId, cancellationToken);
+            .FirstOrDefaultAsync(b => b.OrganizationId == organizationId && b.Id == branchId && b.Status == BranchStatus.Active, cancellationToken);
     }
 
     public async Task<(IReadOnlyList<GarageCustomer> Items, int TotalCount)> GetCustomersAsync(
@@ -68,6 +68,7 @@ public sealed class GarageRepository : IGarageRepository
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
             .Include(c => c.Vehicles)
+            .AsSplitQuery()
             .ToListAsync(cancellationToken);
 
         return (items, totalCount);

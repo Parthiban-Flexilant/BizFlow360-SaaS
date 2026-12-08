@@ -35,6 +35,8 @@ import {
   PAYMENT_METHOD_LABELS,
   formatMoney,
   formatUtcDate,
+  toLocalDateTimeInputValue,
+  toUtcIsoOrNull,
 } from '../utils/garageHelpers';
 
 export const GarageJobCardDetailPage: React.FC = () => {
@@ -76,9 +78,7 @@ export const GarageJobCardDetailPage: React.FC = () => {
     setComplaint(jc.complaint);
     setDiagnosis(jc.diagnosis ?? '');
     setTechnicianName(jc.technicianName ?? '');
-    setExpectedDelivery(
-      jc.expectedDeliveryUtc ? new Date(jc.expectedDeliveryUtc).toISOString().slice(0, 16) : ''
-    );
+    setExpectedDelivery(toLocalDateTimeInputValue(jc.expectedDeliveryUtc));
     setItems(
       jc.items.map((i) => ({
         itemType: i.itemType,
@@ -97,6 +97,11 @@ export const GarageJobCardDetailPage: React.FC = () => {
       if (!id) return;
       setIsLoading(true);
       setLoadError(null);
+      setActionError(null);
+      setDiscountAmount('0');
+      setTaxAmount('0');
+      setStatusNote('');
+      setPaymentReference('');
       try {
         const res = await garageService.getJobCardById(id, signal);
         if (!res.success || !res.data) {
@@ -129,13 +134,20 @@ export const GarageJobCardDetailPage: React.FC = () => {
       return;
     }
 
+    for (const item of items) {
+      if (!item.description.trim() || Number.isNaN(item.quantity) || item.quantity <= 0 || Number.isNaN(item.unitPrice) || item.unitPrice < 0) {
+        setActionError('Each line item requires a description, quantity > 0, and unit price >= 0.');
+        return;
+      }
+    }
+
     setIsSavingDetails(true);
     try {
       const res = await garageService.updateJobCard(jobCard.id, {
         complaint: complaint.trim(),
         diagnosis: diagnosis.trim() || null,
         technicianName: technicianName.trim() || null,
-        expectedDeliveryUtc: expectedDelivery ? new Date(expectedDelivery).toISOString() : null,
+        expectedDeliveryUtc: toUtcIsoOrNull(expectedDelivery),
         items: items.map((i) => ({
           itemType: i.itemType,
           description: i.description.trim(),
@@ -182,11 +194,23 @@ export const GarageJobCardDetailPage: React.FC = () => {
     e.preventDefault();
     if (!jobCard || isGeneratingInvoice) return;
     setActionError(null);
+
+    const parsedDiscount = Number(discountAmount || '0');
+    const parsedTax = Number(taxAmount || '0');
+    if (Number.isNaN(parsedDiscount) || parsedDiscount < 0) {
+      setActionError('Discount amount cannot be negative.');
+      return;
+    }
+    if (Number.isNaN(parsedTax) || parsedTax < 0) {
+      setActionError('Tax amount cannot be negative.');
+      return;
+    }
+
     setIsGeneratingInvoice(true);
     try {
       const res = await garageService.generateInvoice(jobCard.id, {
-        discountAmount: Number(discountAmount) || 0,
-        taxAmount: Number(taxAmount) || 0,
+        discountAmount: parsedDiscount,
+        taxAmount: parsedTax,
       });
       if (!res.success || !res.data) throw new Error(res.message || 'Invoice generation failed.');
       hydrateFromJobCard(res.data);
@@ -208,6 +232,10 @@ export const GarageJobCardDetailPage: React.FC = () => {
     const amt = Number(paymentAmount);
     if (Number.isNaN(amt) || amt <= 0) {
       setActionError('Payment amount must be greater than zero.');
+      return;
+    }
+    if (amt > jobCard.balanceAmount) {
+      setActionError(`Payment amount cannot exceed outstanding balance (${formatMoney(jobCard.balanceAmount)}).`);
       return;
     }
 
@@ -352,7 +380,7 @@ export const GarageJobCardDetailPage: React.FC = () => {
                 : 'Update diagnosis, technician, and labour/parts line items.'
             }
           >
-            <form onSubmit={handleSaveDetails} className="space-y-4">
+            <form onSubmit={handleSaveDetails} className="space-y-4" noValidate>
               <Input
                 label="Complaint"
                 value={complaint}
@@ -581,7 +609,7 @@ export const GarageJobCardDetailPage: React.FC = () => {
                 Cannot generate an invoice for a cancelled job card.
               </p>
             ) : (
-              <form onSubmit={handleGenerateInvoice} className="pt-4 grid grid-cols-1 sm:grid-cols-3 gap-3 items-end print:hidden">
+              <form onSubmit={handleGenerateInvoice} className="pt-4 grid grid-cols-1 sm:grid-cols-3 gap-3 items-end print:hidden" noValidate>
                 <Input
                   label="Discount Amount"
                   type="number"
@@ -660,7 +688,7 @@ export const GarageJobCardDetailPage: React.FC = () => {
 
           <Card title="Payments" description={`Balance: ${formatMoney(jobCard.balanceAmount)}`}>
             {jobCard.invoiceNumber && jobCard.balanceAmount > 0 && jobCard.status !== GarageJobCardStatus.Cancelled ? (
-              <form onSubmit={handleRecordPayment} className="space-y-3 pb-4 border-b border-slate-100 dark:border-slate-800">
+              <form onSubmit={handleRecordPayment} className="space-y-3 pb-4 border-b border-slate-100 dark:border-slate-800" noValidate>
                 <Input
                   label="Payment Amount"
                   type="number"

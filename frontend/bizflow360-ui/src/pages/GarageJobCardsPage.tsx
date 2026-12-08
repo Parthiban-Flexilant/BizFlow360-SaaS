@@ -31,7 +31,7 @@ import {
   type GarageJobCardSummaryDto,
   type GarageVehicleDto,
 } from '../api/types/garage';
-import { JOB_CARD_STATUS_META, formatMoney, formatUtcDate } from '../utils/garageHelpers';
+import { JOB_CARD_STATUS_META, formatMoney, formatUtcDate, toUtcIsoOrNull } from '../utils/garageHelpers';
 
 const statusFilterOptions: Array<{ value: '' | GarageJobCardStatus; label: string }> = [
   { value: '', label: 'All' },
@@ -130,14 +130,17 @@ export const GarageJobCardsPage: React.FC = () => {
         garageService.getBranches(),
         garageService.getCustomers({ page: 1, pageSize: 100 }),
       ]);
-      if (branchRes.success && branchRes.data) {
-        setBranches(branchRes.data);
-        const main = branchRes.data.find((b) => b.isMainBranch) ?? branchRes.data[0];
-        if (main) setBranchId(main.id);
+      if (!branchRes.success || !branchRes.data) {
+        throw new Error(branchRes.message || 'Failed to load branches.');
       }
-      if (custRes.success && custRes.data) {
-        setCustomers(custRes.data.items);
+      setBranches(branchRes.data);
+      const main = branchRes.data.find((b) => b.isMainBranch) ?? branchRes.data[0];
+      if (main) setBranchId(main.id);
+
+      if (!custRes.success || !custRes.data) {
+        throw new Error(custRes.message || 'Failed to load customers.');
       }
+      setCustomers(custRes.data.items);
     } catch (err: unknown) {
       setFormError(err instanceof Error ? err.message : 'Failed to load branches or customers.');
     } finally {
@@ -154,11 +157,12 @@ export const GarageJobCardsPage: React.FC = () => {
     setIsLoadingVehicles(true);
     try {
       const res = await garageService.getCustomerVehicles(selectedCustomerId);
-      if (res.success && res.data) {
-        setVehicles(res.data);
-        if (res.data.length === 1) {
-          setVehicleId(res.data[0].id);
-        }
+      if (!res.success || !res.data) {
+        throw new Error(res.message || 'Failed to load customer vehicles.');
+      }
+      setVehicles(res.data);
+      if (res.data.length === 1) {
+        setVehicleId(res.data[0].id);
       }
     } catch (err: unknown) {
       setFormError(err instanceof Error ? err.message : 'Failed to load customer vehicles.');
@@ -221,7 +225,7 @@ export const GarageJobCardsPage: React.FC = () => {
         complaint: complaint.trim(),
         diagnosis: diagnosis.trim() || null,
         technicianName: technicianName.trim() || null,
-        expectedDeliveryUtc: expectedDelivery ? new Date(expectedDelivery).toISOString() : null,
+        expectedDeliveryUtc: toUtcIsoOrNull(expectedDelivery),
         items: items.map((i) => ({
           itemType: i.itemType,
           description: i.description.trim(),

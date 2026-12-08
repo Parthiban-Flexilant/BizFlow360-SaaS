@@ -384,4 +384,74 @@ public class GarageServiceTests
             "user-b"))
             .Should().ThrowAsync<NotFoundException>();
     }
+
+    [Fact]
+    public async Task CreateJobCard_RejectsInactiveBranch()
+    {
+        var dbName = Guid.NewGuid().ToString();
+        var orgService = MockOrgService(_orgAId);
+        await using var db = CreateDbContext(orgService, dbName);
+        var inactiveBranch = Branch.Create(_orgAId, "Closed Branch", "CL-1", isMainBranch: false);
+        inactiveBranch.SetStatus(BranchStatus.Inactive);
+        await db.Branches.AddAsync(inactiveBranch);
+        await db.SaveChangesAsync();
+
+        var service = BuildService(db, orgService);
+        var cust = await service.CreateCustomerAsync(new CreateCustomerRequest("Alice", "111", null, null, null));
+        var veh = await service.CreateVehicleAsync(new CreateVehicleRequest(cust.Id, "KA01AA1111", "Hyundai", "i20", 2020, "Petrol"));
+
+        await FluentActions.Invoking(() => service.CreateJobCardAsync(
+            new CreateJobCardRequest(inactiveBranch.Id, cust.Id, veh.Id, "Noise", null, null, null, null),
+            "user-1"))
+            .Should().ThrowAsync<NotFoundException>();
+    }
+
+    [Fact]
+    public async Task UpdateJobCard_HandlesNullItems_AndRecalculatesTotals()
+    {
+        var dbName = Guid.NewGuid().ToString();
+        var orgService = MockOrgService(_orgAId);
+        await using var db = CreateDbContext(orgService, dbName);
+        var (branchA, _) = await SeedBranchesAsync(db, _orgAId, _orgBId);
+        var service = BuildService(db, orgService);
+
+        var cust = await service.CreateCustomerAsync(new CreateCustomerRequest("Alice", "111", null, null, null));
+        var veh = await service.CreateVehicleAsync(new CreateVehicleRequest(cust.Id, "KA01AA1111", "Hyundai", "i20", 2020, "Petrol"));
+        var job = await service.CreateJobCardAsync(
+            new CreateJobCardRequest(
+                branchA.Id,
+                cust.Id,
+                veh.Id,
+                "Checkup",
+                null,
+                null,
+                null,
+                [new GarageJobCardItemInput(GarageJobCardItemType.Labour, "Inspection", 1m, 500m)]),
+            "user-1");
+
+        var updated = await service.UpdateJobCardAsync(
+            job.Id,
+            new UpdateJobCardRequest("Updated checkup", "Done", "Tech", null, null!));
+
+        updated.Items.Should().BeEmpty();
+        updated.GrandTotal.Should().Be(0.00m);
+        updated.BalanceAmount.Should().Be(0.00m);
+    }
+
+    [Fact]
+    public async Task CreateCustomer_RejectsInvalidEmailAndOversizedFields()
+    {
+        var dbName = Guid.NewGuid().ToString();
+        var orgService = MockOrgService(_orgAId);
+        await using var db = CreateDbContext(orgService, dbName);
+        var service = BuildService(db, orgService);
+
+        await FluentActions.Invoking(() => service.CreateCustomerAsync(
+            new CreateCustomerRequest("Alice", "111", "not-an-email", null, null)))
+            .Should().ThrowAsync<ValidationException>();
+
+        await FluentActions.Invoking(() => service.CreateCustomerAsync(
+            new CreateCustomerRequest(new string('A', 151), "111", null, null, null)))
+            .Should().ThrowAsync<ValidationException>();
+    }
 }

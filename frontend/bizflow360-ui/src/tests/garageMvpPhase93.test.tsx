@@ -16,6 +16,7 @@ import {
   GarageJobCardStatus,
   GaragePaymentMethod,
 } from '../api/types/garage';
+import { toLocalDateTimeInputValue, toUtcIsoOrNull } from '../utils/garageHelpers';
 
 const renderWithProviders = (ui: React.ReactElement, initialEntries = ['/']) => {
   return render(
@@ -463,5 +464,76 @@ describe('Phase 9.3 Garage MVP Frontend & API Integration', () => {
     );
 
     expect(screen.getByText('Login Screen')).toBeInTheDocument();
+  });
+
+  it('6. garageHelpers datetime-local round-trip and GarageJobCardDetailPage client validation guards', async () => {
+    const iso = '2026-12-08T10:30:00.000Z';
+    const localVal = toLocalDateTimeInputValue(iso);
+    expect(localVal).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/);
+    expect(toUtcIsoOrNull(localVal)).toBe(iso);
+    expect(toUtcIsoOrNull('')).toBeNull();
+    expect(toUtcIsoOrNull('invalid-date')).toBeNull();
+
+    const updateSpy = vi.spyOn(garageService, 'updateJobCard');
+    const invoiceSpy = vi.spyOn(garageService, 'generateInvoice');
+
+    vi.spyOn(garageService, 'getJobCardById').mockResolvedValueOnce({
+      success: true,
+      data: {
+        id: 'jc-val',
+        branchId: 'b1',
+        branchName: 'Main Branch',
+        customerId: 'c1',
+        customerName: 'Alice',
+        customerPhone: '999',
+        vehicleId: 'v1',
+        vehicleRegistrationNumber: 'KA01AB1234',
+        vehicleDisplay: 'Honda City',
+        jobNumber: 'JOB-20261208-0001',
+        complaint: 'Brake check',
+        diagnosis: null,
+        technicianName: null,
+        expectedDeliveryUtc: null,
+        status: GarageJobCardStatus.Open,
+        labourTotal: 500,
+        partsTotal: 0,
+        discountAmount: 0,
+        taxAmount: 0,
+        grandTotal: 500,
+        invoiceNumber: null,
+        invoicedAtUtc: null,
+        paidAmount: 0,
+        balanceAmount: 500,
+        createdAtUtc: '2026-12-08T08:00:00Z',
+        items: [],
+        statusHistory: [],
+        payments: [],
+      },
+      message: null,
+      errors: null,
+    });
+
+    renderWithProviders(
+      <Routes>
+        <Route path="/garage/job-cards/:id" element={<GarageJobCardDetailPage />} />
+      </Routes>,
+      ['/garage/job-cards/jc-val']
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('JOB-20261208-0001')).toBeInTheDocument();
+    });
+
+    // Add blank line item -> blocked client-side
+    fireEvent.click(screen.getByRole('button', { name: /Add Item/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Save Job Details/i }));
+    expect(screen.getByRole('alert')).toHaveTextContent(/Each line item requires/i);
+    expect(updateSpy).not.toHaveBeenCalled();
+
+    // Negative discount -> blocked client-side
+    fireEvent.change(screen.getByLabelText(/Discount Amount/i), { target: { value: '-10' } });
+    fireEvent.click(screen.getByRole('button', { name: /Generate Invoice/i }));
+    expect(screen.getByRole('alert')).toHaveTextContent(/Discount amount cannot be negative/i);
+    expect(invoiceSpy).not.toHaveBeenCalled();
   });
 });
