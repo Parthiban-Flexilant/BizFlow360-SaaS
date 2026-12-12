@@ -7,3 +7,5 @@
 5. **Attendance & Absent Alerts (`/tuition/attendance`):** Schedule a batch session, mark Present/Absent/Late/Leave, save, and click **Absent Alerts** to open pre-filled WhatsApp messages for parents.
 6. **Fees, Receipts & Reminders (`/tuition/fees`, `/tuition/payments`):** Generate separate or consolidated monthly invoices, send WhatsApp fee reminders (`Remind`), record full or partial payments, and download/print **PDF Receipts** or share via **WhatsApp**.
 7. **Exams, Notices & Reports (`/tuition/exams`, `/tuition/notices`, `/tuition`):** Enter marks for automatic grade/rank calculation, publish notices, and export PDF/Excel reports from the Tuition Dashboard.
+
+10. **Batch Transfers, Scholarships, Exam Timetable & Student Progress:** Transfer active student enrollments between batches with audit history, configure percentage/fixed scholarships, view upcoming exam timetables, and track student exam progress over time.
