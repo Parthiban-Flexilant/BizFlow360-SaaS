@@ -3,7 +3,17 @@ using BizFlow360.Application.Common.Exceptions;
 using BizFlow360.Application.Common.Interfaces;
 using BizFlow360.Domain.Common;
 using BizFlow360.Domain.Entities;
+using BizFlow360.Domain.Entities.Accounting;
+using BizFlow360.Domain.Entities.Appointments;
+using BizFlow360.Domain.Entities.CoreSaas;
+using BizFlow360.Domain.Entities.Crm;
 using BizFlow360.Domain.Entities.Garage;
+using BizFlow360.Domain.Entities.Hr;
+using BizFlow360.Domain.Entities.Inventory;
+using BizFlow360.Domain.Entities.Projects;
+using BizFlow360.Domain.Entities.Purchase;
+using BizFlow360.Domain.Entities.Sales;
+using BizFlow360.Domain.Entities.Tuition;
 using BizFlow360.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -52,6 +62,133 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<GarageJobCardItem> GarageJobCardItems => Set<GarageJobCardItem>();
     public DbSet<GarageJobCardStatusHistory> GarageJobCardStatusHistories => Set<GarageJobCardStatusHistory>();
     public DbSet<GaragePayment> GaragePayments => Set<GaragePayment>();
+    public DbSet<GarageServicePackage> GarageServicePackages => Set<GarageServicePackage>();
+    public DbSet<GarageVehicleInspection> GarageVehicleInspections => Set<GarageVehicleInspection>();
+    public DbSet<GarageInspectionItem> GarageInspectionItems => Set<GarageInspectionItem>();
+    public DbSet<GarageEstimate> GarageEstimates => Set<GarageEstimate>();
+    public DbSet<GarageServiceReminder> GarageServiceReminders => Set<GarageServiceReminder>();
+
+    // Tuition Centre Module (Phase 1)
+    public DbSet<TuitionCourseCategory> TuitionCourseCategories => Set<TuitionCourseCategory>();
+    public DbSet<TuitionCourseLevel> TuitionCourseLevels => Set<TuitionCourseLevel>();
+    public DbSet<TuitionClassGrade> TuitionClassGrades => Set<TuitionClassGrade>();
+    public DbSet<TuitionAcademicYear> TuitionAcademicYears => Set<TuitionAcademicYear>();
+    public DbSet<TuitionBatchType> TuitionBatchTypes => Set<TuitionBatchType>();
+    public DbSet<TuitionFeeType> TuitionFeeTypes => Set<TuitionFeeType>();
+    public DbSet<TuitionPaymentMethod> TuitionPaymentMethods => Set<TuitionPaymentMethod>();
+    public DbSet<TuitionExamType> TuitionExamTypes => Set<TuitionExamType>();
+    public DbSet<TuitionGradeScale> TuitionGradeScales => Set<TuitionGradeScale>();
+    public DbSet<TuitionGuardianRelationship> TuitionGuardianRelationships => Set<TuitionGuardianRelationship>();
+    public DbSet<TuitionStudentType> TuitionStudentTypes => Set<TuitionStudentType>();
+    public DbSet<TuitionAttendanceStatus> TuitionAttendanceStatuses => Set<TuitionAttendanceStatus>();
+    public DbSet<TuitionSubject> TuitionSubjects => Set<TuitionSubject>();
+    public DbSet<TuitionStudent> TuitionStudents => Set<TuitionStudent>();
+    public DbSet<TuitionGuardian> TuitionGuardians => Set<TuitionGuardian>();
+    public DbSet<TuitionStudentGuardian> TuitionStudentGuardians => Set<TuitionStudentGuardian>();
+    public DbSet<TuitionCourse> TuitionCourses => Set<TuitionCourse>();
+    public DbSet<TuitionCourseSubject> TuitionCourseSubjects => Set<TuitionCourseSubject>();
+    public DbSet<TuitionTeacher> TuitionTeachers => Set<TuitionTeacher>();
+    public DbSet<TuitionBatch> TuitionBatches => Set<TuitionBatch>();
+    public DbSet<TuitionBatchSubject> TuitionBatchSubjects => Set<TuitionBatchSubject>();
+    public DbSet<TuitionEnrollment> TuitionEnrollments => Set<TuitionEnrollment>();
+
+    // Tuition Centre Module (Phase 2 — Sessions & Attendance)
+    public DbSet<TuitionBatchSession> TuitionBatchSessions => Set<TuitionBatchSession>();
+    public DbSet<TuitionAttendance> TuitionAttendances => Set<TuitionAttendance>();
+    public DbSet<TuitionAttendanceAudit> TuitionAttendanceAudits => Set<TuitionAttendanceAudit>();
+
+    // Tuition Centre Module (Phase 3 — Fees, Invoices & Payments)
+    public DbSet<TuitionFeePlan> TuitionFeePlans => Set<TuitionFeePlan>();
+    public DbSet<TuitionInvoice> TuitionInvoices => Set<TuitionInvoice>();
+    public DbSet<TuitionInvoiceItem> TuitionInvoiceItems => Set<TuitionInvoiceItem>();
+    public DbSet<TuitionPayment> TuitionPayments => Set<TuitionPayment>();
+    public DbSet<TuitionPaymentAllocation> TuitionPaymentAllocations => Set<TuitionPaymentAllocation>();
+
+    // Tuition Centre Module (Phase 4 — Exams & Results)
+    public DbSet<TuitionExam> TuitionExams => Set<TuitionExam>();
+    public DbSet<TuitionExamResult> TuitionExamResults => Set<TuitionExamResult>();
+    public DbSet<TuitionInstituteProfile> TuitionInstituteProfiles => Set<TuitionInstituteProfile>();
+    public DbSet<TuitionNotice> TuitionNotices => Set<TuitionNotice>();
+    public DbSet<TuitionCommunicationLog> TuitionCommunicationLogs => Set<TuitionCommunicationLog>();
+    public DbSet<TuitionBatchTransfer> TuitionBatchTransfers => Set<TuitionBatchTransfer>();
+    public DbSet<TuitionScholarship> TuitionScholarships => Set<TuitionScholarship>();
+
+    // Core SaaS Expansion
+    public DbSet<SubscriptionPlan> SubscriptionPlans => Set<SubscriptionPlan>();
+    public DbSet<OrganizationSubscription> OrganizationSubscriptions => Set<OrganizationSubscription>();
+    public DbSet<AuditLogEntry> AuditLogEntries => Set<AuditLogEntry>();
+    public DbSet<AppNotification> AppNotifications => Set<AppNotification>();
+    public DbSet<NumberingSequence> NumberingSequences => Set<NumberingSequence>();
+    public DbSet<OrganizationSetting> OrganizationSettings => Set<OrganizationSetting>();
+    public DbSet<NotificationTemplate> NotificationTemplates => Set<NotificationTemplate>();
+    public DbSet<OrganizationApiKey> OrganizationApiKeys => Set<OrganizationApiKey>();
+    public DbSet<OrganizationWebhook> OrganizationWebhooks => Set<OrganizationWebhook>();
+    public DbSet<UserSessionLog> UserSessionLogs => Set<UserSessionLog>();
+    public DbSet<EmailDeliveryLog> EmailDeliveryLogs => Set<EmailDeliveryLog>();
+
+    // Module A & B: Inventory & Purchase
+    public DbSet<InventoryCategory> InventoryCategories => Set<InventoryCategory>();
+    public DbSet<InventoryBrand> InventoryBrands => Set<InventoryBrand>();
+    public DbSet<UnitOfMeasure> UnitsOfMeasure => Set<UnitOfMeasure>();
+    public DbSet<Warehouse> Warehouses => Set<Warehouse>();
+    public DbSet<InventoryProduct> InventoryProducts => Set<InventoryProduct>();
+    public DbSet<WarehouseStock> WarehouseStocks => Set<WarehouseStock>();
+    public DbSet<StockLedgerEntry> StockLedgerEntries => Set<StockLedgerEntry>();
+    public DbSet<InventoryStockCount> InventoryStockCounts => Set<InventoryStockCount>();
+    public DbSet<InventoryBatchLot> InventoryBatchLots => Set<InventoryBatchLot>();
+    public DbSet<PurchaseRequisition> PurchaseRequisitions => Set<PurchaseRequisition>();
+    public DbSet<PurchaseReturn> PurchaseReturns => Set<PurchaseReturn>();
+    public DbSet<Supplier> Suppliers => Set<Supplier>();
+    public DbSet<PurchaseOrder> PurchaseOrders => Set<PurchaseOrder>();
+    public DbSet<PurchaseOrderItem> PurchaseOrderItems => Set<PurchaseOrderItem>();
+    public DbSet<GoodsReceipt> GoodsReceipts => Set<GoodsReceipt>();
+    public DbSet<GoodsReceiptItem> GoodsReceiptItems => Set<GoodsReceiptItem>();
+    public DbSet<PurchaseBill> PurchaseBills => Set<PurchaseBill>();
+    public DbSet<SupplierPayment> SupplierPayments => Set<SupplierPayment>();
+
+    // Module C, D, E: Sales & POS, CRM, Appointments
+    public DbSet<SalesCustomer> SalesCustomers => Set<SalesCustomer>();
+    public DbSet<SalesOrder> SalesOrders => Set<SalesOrder>();
+    public DbSet<SalesOrderItem> SalesOrderItems => Set<SalesOrderItem>();
+    public DbSet<SalesInvoice> SalesInvoices => Set<SalesInvoice>();
+    public DbSet<SalesInvoiceItem> SalesInvoiceItems => Set<SalesInvoiceItem>();
+    public DbSet<SalesPayment> SalesPayments => Set<SalesPayment>();
+    public DbSet<CrmLead> CrmLeads => Set<CrmLead>();
+    public DbSet<CrmActivity> CrmActivities => Set<CrmActivity>();
+    public DbSet<ServiceCatalogItem> ServiceCatalogItems => Set<ServiceCatalogItem>();
+    public DbSet<AppointmentBooking> AppointmentBookings => Set<AppointmentBooking>();
+    public DbSet<PosCashierShift> PosCashierShifts => Set<PosCashierShift>();
+    public DbSet<SalesQuotation> SalesQuotations => Set<SalesQuotation>();
+    public DbSet<SalesReturn> SalesReturns => Set<SalesReturn>();
+    public DbSet<CrmDeal> CrmDeals => Set<CrmDeal>();
+    public DbSet<AppointmentStaffSchedule> AppointmentStaffSchedules => Set<AppointmentStaffSchedule>();
+    public DbSet<AppointmentHoliday> AppointmentHolidays => Set<AppointmentHoliday>();
+
+    // Module F & G: Accounting & HR/Payroll
+    public DbSet<LedgerAccount> LedgerAccounts => Set<LedgerAccount>();
+    public DbSet<FinancialPeriod> FinancialPeriods => Set<FinancialPeriod>();
+    public DbSet<JournalEntry> JournalEntries => Set<JournalEntry>();
+    public DbSet<JournalEntryLine> JournalEntryLines => Set<JournalEntryLine>();
+    public DbSet<BankAccount> BankAccounts => Set<BankAccount>();
+    public DbSet<BankTransaction> BankTransactions => Set<BankTransaction>();
+    public DbSet<Department> HrDepartments => Set<Department>();
+    public DbSet<Designation> HrDesignations => Set<Designation>();
+    public DbSet<Employee> HrEmployees => Set<Employee>();
+    public DbSet<LeaveRequest> HrLeaveRequests => Set<LeaveRequest>();
+    public DbSet<PayrollRun> HrPayrollRuns => Set<PayrollRun>();
+    public DbSet<Payslip> HrPayslips => Set<Payslip>();
+
+    // Module H & I: Projects & Documents
+    public DbSet<ProjectItem> Projects => Set<ProjectItem>();
+    public DbSet<ProjectTask> ProjectTasks => Set<ProjectTask>();
+    public DbSet<DocumentRecord> DocumentRecords => Set<DocumentRecord>();
+    public DbSet<ExpenseClaim> ExpenseClaims => Set<ExpenseClaim>();
+    public DbSet<HrAttendanceLog> HrAttendanceLogs => Set<HrAttendanceLog>();
+    public DbSet<HrEmployeeLoan> HrEmployeeLoans => Set<HrEmployeeLoan>();
+    public DbSet<ProjectMilestone> ProjectMilestones => Set<ProjectMilestone>();
+    public DbSet<ProjectTimesheet> ProjectTimesheets => Set<ProjectTimesheet>();
+    public DbSet<DocumentFolder> DocumentFolders => Set<DocumentFolder>();
+    public DbSet<DocumentMetadata> DocumentMetadatas => Set<DocumentMetadata>();
 
     /// <summary>
     /// Current tenant organization ID evaluated per query for EF Core Global Query Filters.

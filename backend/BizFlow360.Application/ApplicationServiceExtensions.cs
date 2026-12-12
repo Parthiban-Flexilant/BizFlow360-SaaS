@@ -1,5 +1,8 @@
 using BizFlow360.Application.Common.Behaviours;
+using BizFlow360.Application.CoreSaas;
 using BizFlow360.Application.Garage;
+using BizFlow360.Application.Operations;
+using BizFlow360.Application.Tuition;
 using FluentValidation;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
@@ -33,7 +36,21 @@ public static class ApplicationServiceExtensions
             services.AddTransient(scanResult.InterfaceType, scanResult.ValidatorType);
         }
 
+        services.AddScoped<ICoreSaasService, CoreSaasService>();
+        services.AddScoped<IInventoryPurchaseService, InventoryPurchaseService>();
+        services.AddScoped<IInventoryPurchaseProService, InventoryPurchaseProService>();
+        services.AddScoped<ISalesCrmBookingService, SalesCrmBookingService>();
+        services.AddScoped<ISalesCrmBookingProService, SalesCrmBookingProService>();
+        services.AddScoped<IAccountingHrService, AccountingHrService>();
+        services.AddScoped<IProjectDocumentDashboardService, ProjectDocumentDashboardService>();
+        services.AddScoped<IFinanceHrProjectsDocsProService, FinanceHrProjectsDocsProService>();
         services.AddScoped<IGarageService, GarageService>();
+        services.AddScoped<IGarageEnhancementService, GarageEnhancementService>();
+        services.AddScoped<ITuitionPhase1Service, TuitionPhase1Service>();
+        services.AddScoped<ITuitionPhase2Service, TuitionPhase2Service>();
+        services.AddScoped<ITuitionPhase3Service, TuitionPhase3Service>();
+        services.AddScoped<ITuitionPhase4Service, TuitionPhase4Service>();
+        services.AddScoped<ITuitionEnhancementService, TuitionEnhancementService>();
 
         return services;
     }

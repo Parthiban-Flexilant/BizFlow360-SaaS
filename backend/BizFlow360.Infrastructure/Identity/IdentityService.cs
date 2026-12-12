@@ -94,6 +94,45 @@ public sealed class IdentityService : IIdentityService
         return new UserDto(user.Id, user.FirstName, user.LastName, user.Email!, user.IsActive, user.CreatedAt);
     }
 
+    public async Task<UserDto?> GetUserByEmailAsync(string email, CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(email)) return null;
+        var user = await _userManager.FindByEmailAsync(email.Trim().ToLowerInvariant());
+        if (user is null) return null;
+
+        return new UserDto(user.Id, user.FirstName, user.LastName, user.Email!, user.IsActive, user.CreatedAt);
+    }
+
+    public async Task<IReadOnlyDictionary<string, UserDto>> GetUsersByIdsAsync(IEnumerable<string> userIds, CancellationToken cancellationToken = default)
+    {
+        var ids = userIds.Where(id => !string.IsNullOrWhiteSpace(id)).Distinct().ToList();
+        if (ids.Count == 0) return new Dictionary<string, UserDto>();
+
+        var users = await _userManager.Users
+            .AsNoTracking()
+            .Where(u => ids.Contains(u.Id))
+            .ToListAsync(cancellationToken);
+
+        return users.ToDictionary(
+            u => u.Id,
+            u => new UserDto(u.Id, u.FirstName, u.LastName, u.Email!, u.IsActive, u.CreatedAt));
+    }
+
+    public async Task<(bool Succeeded, IEnumerable<string> Errors)> ChangePasswordAsync(
+        string userId,
+        string currentPassword,
+        string newPassword,
+        CancellationToken cancellationToken = default)
+    {
+        var user = await _userManager.FindByIdAsync(userId);
+        if (user is null) return (false, ["User account not found."]);
+
+        var result = await _userManager.ChangePasswordAsync(user, currentPassword, newPassword);
+        if (result.Succeeded) return (true, []);
+
+        return (false, result.Errors.Select(e => e.Description));
+    }
+
     public async Task<IReadOnlyList<string>> GetRolesAsync(string userId, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(userId)) return [];

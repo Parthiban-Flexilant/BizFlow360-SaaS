@@ -10,6 +10,17 @@ import {
   Package,
   Users,
   BarChart3,
+  GraduationCap,
+  BookOpen,
+  BookMarked,
+  UserCheck,
+  Layers,
+  ClipboardList,
+  CalendarCheck,
+  Receipt,
+  CreditCard,
+  Award,
+  Sliders,
 } from 'lucide-react';
 import { navSections } from './navConfig';
 
@@ -27,6 +38,17 @@ const iconMap: Record<string, React.ReactNode> = {
   Package: <Package className="w-4 h-4 shrink-0" />,
   Users: <Users className="w-4 h-4 shrink-0" />,
   BarChart3: <BarChart3 className="w-4 h-4 shrink-0" />,
+  GraduationCap: <GraduationCap className="w-4 h-4 shrink-0" />,
+  BookOpen: <BookOpen className="w-4 h-4 shrink-0" />,
+  BookMarked: <BookMarked className="w-4 h-4 shrink-0" />,
+  UserCheck: <UserCheck className="w-4 h-4 shrink-0" />,
+  Layers: <Layers className="w-4 h-4 shrink-0" />,
+  ClipboardList: <ClipboardList className="w-4 h-4 shrink-0" />,
+  CalendarCheck: <CalendarCheck className="w-4 h-4 shrink-0" />,
+  Receipt: <Receipt className="w-4 h-4 shrink-0" />,
+  CreditCard: <CreditCard className="w-4 h-4 shrink-0" />,
+  Award: <Award className="w-4 h-4 shrink-0" />,
+  Sliders: <Sliders className="w-4 h-4 shrink-0" />,
 };
 
 export const MobileNav: React.FC<MobileNavProps> = ({ isOpen, onClose }) => {

@@ -12,5 +12,6 @@ public enum BusinessType
     Manufacturing = 5,
     ProfessionalServices = 6,
     Logistics = 7,
+    Education = 8,
     Other = 99
 }

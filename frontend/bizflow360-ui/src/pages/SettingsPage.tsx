@@ -18,6 +18,8 @@ import { Badge } from '../components/common/Badge';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
+import { Input } from '../components/common/Input';
+import { coreSaasService } from '../api/services/coreSaasService';
 
 export const SettingsPage: React.FC = () => {
   const { theme, setTheme, resolvedTheme } = useTheme();
@@ -28,8 +30,30 @@ export const SettingsPage: React.FC = () => {
     openOrgSelector,
     logout,
   } = useAuth();
-  const { info } = useToast();
+  const { info, success, error: showError } = useToast();
   const navigate = useNavigate();
+  const [currentPassword, setCurrentPassword] = React.useState('');
+  const [newPassword, setNewPassword] = React.useState('');
+  const [changingPassword, setChangingPassword] = React.useState(false);
+
+  const handleChangePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!currentPassword || newPassword.length < 8) {
+      showError('Validation error', 'New password must be at least 8 characters.');
+      return;
+    }
+    setChangingPassword(true);
+    try {
+      await coreSaasService.changePassword(currentPassword, newPassword);
+      success('Password updated', 'Your password has been changed.');
+      setCurrentPassword('');
+      setNewPassword('');
+    } catch (err) {
+      showError('Password change failed', err instanceof Error ? err.message : 'Unable to change password.');
+    } finally {
+      setChangingPassword(false);
+    }
+  };
 
   const handleSignOut = async () => {
     await logout();
@@ -231,6 +255,34 @@ export const SettingsPage: React.FC = () => {
             </Button>
           </div>
         </div>
+      </Card>
+
+      <Card
+        className="bg-white dark:bg-slate-900 border-slate-200/90 dark:border-slate-800"
+        title="Change Password"
+        description="Update your BizFlow360 account password."
+      >
+        <form onSubmit={handleChangePassword} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <Input
+            label="Current Password"
+            type="password"
+            value={currentPassword}
+            onChange={(e) => setCurrentPassword(e.target.value)}
+            required
+          />
+          <Input
+            label="New Password"
+            type="password"
+            value={newPassword}
+            onChange={(e) => setNewPassword(e.target.value)}
+            required
+          />
+          <div className="sm:col-span-2 flex justify-end">
+            <Button type="submit" variant="primary" size="sm" disabled={changingPassword}>
+              {changingPassword ? 'Updating...' : 'Update Password'}
+            </Button>
+          </div>
+        </form>
       </Card>
     </div>
   );

@@ -8,6 +8,7 @@ import { OrganizationsPage } from '../pages/OrganizationsPage';
 import { BranchesPage } from '../pages/BranchesPage';
 import { authService } from '../api/services/authService';
 import { organizationService } from '../api/services/organizationService';
+import { coreSaasService } from '../api/services/coreSaasService';
 import { tokenStorage } from '../api/apiClient';
 
 const renderWithProviders = (ui: React.ReactElement, initialEntries = ['/']) => {
@@ -148,28 +149,53 @@ describe('OrganizationsPage & BranchesPage Redesign (Phase 8.6)', () => {
     });
   });
 
-  it('BranchesPage renders honest Coming Soon state with no fake branch data and valid navigation', async () => {
+  it('BranchesPage loads real branches from API and supports creating a new branch', async () => {
+    vi.spyOn(coreSaasService, 'getBranches').mockResolvedValue({
+      success: true,
+      data: [
+        {
+          id: 'b1',
+          organizationId: 'org-a',
+          name: 'Headquarters',
+          branchCode: 'HQ',
+          status: 'Active',
+          isMainBranch: true,
+          createdAtUtc: '2026-12-09T00:00:00Z',
+        },
+      ],
+      message: 'OK',
+      errors: null,
+    });
+    const createSpy = vi.spyOn(coreSaasService, 'createBranch').mockResolvedValueOnce({
+      success: true,
+      data: {
+        id: 'b2',
+        organizationId: 'org-a',
+        name: 'South Hub',
+        branchCode: 'SOUTH',
+        status: 'Active',
+        isMainBranch: false,
+        createdAtUtc: '2026-12-09T00:00:00Z',
+      },
+      message: 'Created',
+      errors: null,
+    });
+
     renderWithProviders(
       <Routes>
-        <Route path="/" element={<div>Dashboard Route</div>} />
-        <Route path="/organizations" element={<div>Organizations Route</div>} />
         <Route path="/branches" element={<BranchesPage />} />
       </Routes>,
       ['/branches']
     );
 
-    expect(screen.getByText('Branches')).toBeInTheDocument();
-    expect(screen.getByText('Coming Soon')).toBeInTheDocument();
-    expect(screen.getByText('Branch Management API Not Yet Available')).toBeInTheDocument();
-    expect(screen.getByText(/Headquarters \(HQ\)/i)).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByText('Headquarters')).toBeInTheDocument());
+    expect(screen.getByText('Main HQ')).toBeInTheDocument();
 
-    // Ensure fake mock branches are completely absent
-    expect(screen.queryByText('East Bay Express Service')).not.toBeInTheDocument();
-    expect(screen.queryByText('West End Diagnostic Hub')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Add Branch/i }));
+    fireEvent.change(screen.getByLabelText(/Branch Name/i), { target: { value: 'South Hub' } });
+    fireEvent.change(screen.getByLabelText(/Branch Code/i), { target: { value: 'SOUTH' } });
+    fireEvent.click(screen.getByRole('button', { name: /Create Branch/i }));
 
-    fireEvent.click(screen.getByRole('button', { name: /View Organizations/i }));
-    await waitFor(() => {
-      expect(screen.getByText('Organizations Route')).toBeInTheDocument();
-    });
+    await waitFor(() => expect(createSpy).toHaveBeenCalledTimes(1));
   });
 });

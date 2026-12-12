@@ -33,6 +33,7 @@ const businessTypeOptions: SelectOption[] = [
   { value: String(BusinessType.Manufacturing), label: 'Manufacturing' },
   { value: String(BusinessType.ProfessionalServices), label: 'Professional Services' },
   { value: String(BusinessType.Logistics), label: 'Logistics & Fleet' },
+  { value: String(BusinessType.Education), label: 'Education & Tuition Centre' },
   { value: String(BusinessType.Other), label: 'Other Commercial Business' },
 ];
 

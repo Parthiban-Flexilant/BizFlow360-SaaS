@@ -17,7 +17,8 @@ builder.Services.AddInfrastructure(builder.Configuration);
 // Add Authentication & Authorization (JWT Bearer)
 builder.Services.AddJwtAuthentication(builder.Configuration);
 
-// Add Controllers
+// Add Controllers & Response Compression
+builder.Services.AddResponseCompression(options => options.EnableForHttps = true);
 builder.Services.AddControllers();
 
 // Add OpenAPI / Scalar UI
@@ -43,6 +44,9 @@ var app = builder.Build();
 
 // Global Exception Handling Middleware (consistent ApiResponse error format)
 app.UseMiddleware<GlobalExceptionMiddleware>();
+
+// Compress JSON API responses (Brotli/Gzip)
+app.UseResponseCompression();
 
 // CORS must precede HTTPS redirection and endpoint routing
 app.UseCors("AllowFrontend");

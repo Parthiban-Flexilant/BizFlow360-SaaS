@@ -93,7 +93,7 @@ describe('OnboardOrganizationModal Redesign (Phase 8.4)', () => {
 
     const selectEl = screen.getByLabelText(/Business Type/i) as HTMLSelectElement;
     const optionValues = Array.from(selectEl.options).map((o) => Number(o.value));
-    expect(optionValues).toEqual([1, 2, 3, 4, 5, 6, 7, 99]);
+    expect(optionValues).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 99]);
   });
 
   it('prevents duplicate submissions, displays loading/disabled states, and triggers selectOrganization on success', async () => {

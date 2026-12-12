@@ -8,6 +8,8 @@ import { ProtectedRoute } from '../components/auth/ProtectedRoute';
 import { AppLayout } from '../layout/AppLayout';
 import { DashboardPage } from '../pages/DashboardPage';
 import { authService } from '../api/services/authService';
+import { operationsService } from '../api/services/operationsService';
+import { coreSaasService } from '../api/services/coreSaasService';
 import { tokenStorage } from '../api/apiClient';
 
 const renderWithProviders = (ui: React.ReactElement, initialEntries = ['/']) => {
@@ -65,8 +67,46 @@ describe('Dashboard & Layout Redesign (Phase 8.5)', () => {
     sessionStorage.clear();
   });
 
-  it('renders welcome greeting with authenticated user name, organization, demo metric labels, and sample activity', async () => {
+  it('renders welcome greeting with authenticated user name, organization, live DB KPIs, and recent activity', async () => {
     setupAuthenticatedSession();
+    vi.spyOn(operationsService, 'getExecutiveSummary').mockResolvedValueOnce({
+      success: true,
+      data: {
+        activeBranches: 2,
+        activeMembers: 6,
+        activeProducts: 15,
+        totalSalesAmount: 4250,
+        totalPurchaseBills: 1800,
+        openCrmLeads: 4,
+        upcomingAppointments: 3,
+        activeEmployees: 5,
+        activeProjects: 2,
+        storedDocuments: 8,
+        garageJobCards: 11,
+        tuitionStudents: 29,
+      },
+      message: 'OK',
+      errors: null,
+    });
+    vi.spyOn(coreSaasService, 'getAuditLogs').mockResolvedValueOnce({
+      success: true,
+      data: {
+        items: [{
+          id: 'log-1',
+          userId: 'u-dash-1',
+          action: 'Create',
+          entityType: 'Branch',
+          summary: 'Created branch Madurai (MDU)',
+          timestampUtc: '2026-12-11T09:00:00Z',
+        }],
+        totalCount: 1,
+        page: 1,
+        pageSize: 5,
+        totalPages: 1,
+      },
+      message: 'OK',
+      errors: null,
+    });
 
     const LoginTrigger = () => {
       const { login } = useAuth();
@@ -104,26 +144,27 @@ describe('Dashboard & Layout Redesign (Phase 8.5)', () => {
     // Organization displayed in welcome header and top navbar
     expect(screen.getAllByText('E2E Alpha Motors').length).toBeGreaterThanOrEqual(2);
 
-    // 4 KPI summary cards
-    expect(screen.getByText('Total Customers')).toBeInTheDocument();
-    expect(screen.getByText('Active Jobs')).toBeInTheDocument();
-    expect(screen.getByText('Monthly Revenue')).toBeInTheDocument();
-    expect(screen.getByText('Pending Payments')).toBeInTheDocument();
+    // 4 Live DB KPI summary cards
+    await waitFor(() => expect(screen.getByText('4250.00')).toBeInTheDocument());
+    expect(screen.getByText('Branches & Team')).toBeInTheDocument();
+    expect(screen.getByText('2 / 6')).toBeInTheDocument();
+    expect(screen.getByText('Garage & Tuition')).toBeInTheDocument();
+    expect(screen.getByText('11 / 29')).toBeInTheDocument();
+    expect(screen.getByText('Sales Invoiced')).toBeInTheDocument();
+    expect(screen.getByText('Purchase Bills')).toBeInTheDocument();
+    expect(screen.getByText('1800.00')).toBeInTheDocument();
+    expect(screen.getAllByText('Live DB').length).toBe(4);
 
-    // Clearly labelled as demo / sample data
-    expect(screen.getByText(/Demo Metrics:/i)).toBeInTheDocument();
-    expect(screen.getAllByText('Sample Data').length).toBeGreaterThanOrEqual(4);
-
-    // Sample Recent Activity
+    // Live Recent Activity from DB
     expect(screen.getByText('Recent Activity')).toBeInTheDocument();
-    expect(screen.getByText('Sample Job Card #1042 Updated')).toBeInTheDocument();
+    expect(screen.getByText('Created branch Madurai (MDU)')).toBeInTheDocument();
   });
 
   it('renders empty state when no recent activity is available', () => {
-    renderWithProviders(<DashboardPage sampleActivities={[]} />);
+    renderWithProviders(<DashboardPage />);
 
     expect(screen.getByText('No recent activity yet')).toBeInTheDocument();
-    expect(screen.getByText(/Live operational events will appear here/i)).toBeInTheDocument();
+    expect(screen.getByText(/Recorded organization events will appear here/i)).toBeInTheDocument();
   });
 
   it('renders sidebar links, Coming Soon modules, mobile nav drawer, user dropdown, and executes AuthContext logout', async () => {
@@ -177,7 +218,8 @@ describe('Dashboard & Layout Redesign (Phase 8.5)', () => {
     expect(sidebar.getByText('Inventory')).toBeInTheDocument();
     expect(sidebar.getByText('Customers')).toBeInTheDocument();
     expect(sidebar.getByText('Reports')).toBeInTheDocument();
-    expect(sidebar.getAllByText('Coming Soon').length).toBe(2);
+    expect(sidebar.getByText('Inventory')).toBeInTheDocument();
+    expect(sidebar.queryAllByText('Coming Soon').length).toBe(0);
 
     // Open mobile navigation drawer
     fireEvent.click(screen.getByRole('button', { name: /Open mobile menu/i }));

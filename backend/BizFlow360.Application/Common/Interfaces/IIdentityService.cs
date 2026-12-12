@@ -24,6 +24,16 @@ public interface IIdentityService
 
     Task<UserDto?> GetUserByIdAsync(string userId, CancellationToken cancellationToken = default);
 
+    Task<UserDto?> GetUserByEmailAsync(string email, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyDictionary<string, UserDto>> GetUsersByIdsAsync(IEnumerable<string> userIds, CancellationToken cancellationToken = default);
+
+    Task<(bool Succeeded, IEnumerable<string> Errors)> ChangePasswordAsync(
+        string userId,
+        string currentPassword,
+        string newPassword,
+        CancellationToken cancellationToken = default);
+
     Task<IReadOnlyList<string>> GetRolesAsync(string userId, CancellationToken cancellationToken = default);
 
     Task<bool> IsPlatformAdminAsync(string userId, CancellationToken cancellationToken = default);

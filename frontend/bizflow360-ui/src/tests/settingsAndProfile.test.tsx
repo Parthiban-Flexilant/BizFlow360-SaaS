@@ -96,8 +96,8 @@ describe('SettingsPage & UserProfileDropdown Redesign (Phase 8.7)', () => {
     expect(screen.getByText('/e2e-alpha-motors')).toBeInTheDocument();
     expect(screen.getAllByText('Owner').length).toBeGreaterThanOrEqual(1);
 
-    // Unsupported settings must NOT be rendered
-    expect(screen.queryByText(/Change Password/i)).not.toBeInTheDocument();
+    // Supported Change Password is now wired; unsupported settings must NOT be rendered
+    expect(screen.getByText(/Change Password/i)).toBeInTheDocument();
     expect(screen.queryByText(/Two-Factor|MFA/i)).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Save Preferences/i })).not.toBeInTheDocument();
 

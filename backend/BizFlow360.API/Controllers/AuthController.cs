@@ -4,7 +4,9 @@ using BizFlow360.Application.Auth.Commands.RefreshToken;
 using BizFlow360.Application.Auth.Commands.Register;
 using BizFlow360.Application.Auth.Commands.RevokeToken;
 using BizFlow360.Application.Auth.Commands.SelectOrganization;
+using BizFlow360.Application.Common.Interfaces;
 using BizFlow360.Application.Common.Models;
+using BizFlow360.Application.CoreSaas;
 using BizFlow360.Application.Organizations.Commands.OnboardOrganization;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -163,6 +165,24 @@ public sealed class AuthController : ControllerBase
 
         var result = await _mediator.Send(command, cancellationToken);
         return Ok(ApiResponse<RevokeTokenResult>.Ok(result, result.Message));
+    }
+
+    [HttpPost("change-password")]
+    [Authorize]
+    public async Task<IActionResult> ChangePassword(
+        [FromBody] ChangePasswordRequest request,
+        [FromServices] IIdentityService identityService,
+        CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(request.CurrentPassword) || string.IsNullOrWhiteSpace(request.NewPassword))
+            return BadRequest(ApiResponse.Fail("Current password and new password are required."));
+
+        var userId = GetCurrentUserId();
+        var (succeeded, errors) = await identityService.ChangePasswordAsync(userId, request.CurrentPassword, request.NewPassword, cancellationToken);
+        if (!succeeded)
+            return BadRequest(ApiResponse.Fail(string.Join("; ", errors)));
+
+        return Ok(ApiResponse.Ok("Password updated successfully."));
     }
 
     private string GetCurrentUserId()
