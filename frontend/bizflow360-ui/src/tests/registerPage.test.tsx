@@ -86,6 +86,14 @@ describe('RegisterPage Redesign (Phase 8.2)', () => {
       expect(screen.getByRole('alert')).toHaveTextContent('Password must be at least 8 characters in length.');
     });
 
+    // Lowercase-only 8-char password should show uppercase/lowercase/number requirement alert
+    fireEvent.change(screen.getByLabelText(/^Password/i), { target: { value: 'abcdefgh' } });
+    fireEvent.change(screen.getByLabelText(/Confirm Password/i), { target: { value: 'abcdefgh' } });
+    fireEvent.click(screen.getByRole('button', { name: /Create Account/i }));
+    await waitFor(() => {
+      expect(screen.getByRole('alert')).toHaveTextContent(/include at least one uppercase letter/i);
+    });
+
     fireEvent.change(screen.getByLabelText(/^Password/i), { target: { value: 'ValidPass123!' } });
     fireEvent.change(screen.getByLabelText(/Confirm Password/i), { target: { value: 'Different123!' } });
 

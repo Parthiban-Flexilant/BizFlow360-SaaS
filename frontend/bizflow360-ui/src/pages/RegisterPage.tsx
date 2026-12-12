@@ -79,6 +79,13 @@ export const RegisterPage: React.FC = () => {
       return;
     }
 
+    if (!/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/[0-9]/.test(password)) {
+      setErrorMessage(
+        'Password must be at least 8 characters and include at least one uppercase letter (A-Z), one lowercase letter (a-z), and one number (0-9).'
+      );
+      return;
+    }
+
     if (password !== confirmPassword) {
       setErrorMessage('Passwords do not match.');
       return;
@@ -251,6 +258,24 @@ export const RegisterPage: React.FC = () => {
                     required
                   />
 
+                  <div className="rounded-lg bg-slate-100/80 dark:bg-slate-800/60 px-3 py-2 text-xs space-y-1">
+                    <p className="font-medium text-slate-600 dark:text-slate-300">Password requirements:</p>
+                    <ul className="grid grid-cols-2 gap-1 text-[11px]">
+                      <li className={password.length >= 8 ? 'text-emerald-600 dark:text-emerald-400 font-medium' : 'text-slate-500'}>
+                        {password.length >= 8 ? '✓' : '•'} Minimum 8 characters
+                      </li>
+                      <li className={/[A-Z]/.test(password) ? 'text-emerald-600 dark:text-emerald-400 font-medium' : 'text-slate-500'}>
+                        {/[A-Z]/.test(password) ? '✓' : '•'} 1 uppercase letter (A-Z)
+                      </li>
+                      <li className={/[a-z]/.test(password) ? 'text-emerald-600 dark:text-emerald-400 font-medium' : 'text-slate-500'}>
+                        {/[a-z]/.test(password) ? '✓' : '•'} 1 lowercase letter (a-z)
+                      </li>
+                      <li className={/[0-9]/.test(password) ? 'text-emerald-600 dark:text-emerald-400 font-medium' : 'text-slate-500'}>
+                        {/[0-9]/.test(password) ? '✓' : '•'} 1 number (0-9)
+                      </li>
+                    </ul>
+                  </div>
+
                   <Input
                     label="Password"
                     type={showPassword ? 'text' : 'password'}
@@ -274,6 +299,24 @@ export const RegisterPage: React.FC = () => {
                     }
                     required
                   />
+
+                  <div className="rounded-lg bg-slate-100/80 dark:bg-slate-800/60 px-3 py-2 text-xs space-y-1">
+                    <p className="font-medium text-slate-600 dark:text-slate-300">Password requirements:</p>
+                    <ul className="grid grid-cols-2 gap-1 text-[11px]">
+                      <li className={password.length >= 8 ? 'text-emerald-600 dark:text-emerald-400 font-medium' : 'text-slate-500'}>
+                        {password.length >= 8 ? '✓' : '•'} Minimum 8 characters
+                      </li>
+                      <li className={/[A-Z]/.test(password) ? 'text-emerald-600 dark:text-emerald-400 font-medium' : 'text-slate-500'}>
+                        {/[A-Z]/.test(password) ? '✓' : '•'} 1 uppercase letter (A-Z)
+                      </li>
+                      <li className={/[a-z]/.test(password) ? 'text-emerald-600 dark:text-emerald-400 font-medium' : 'text-slate-500'}>
+                        {/[a-z]/.test(password) ? '✓' : '•'} 1 lowercase letter (a-z)
+                      </li>
+                      <li className={/[0-9]/.test(password) ? 'text-emerald-600 dark:text-emerald-400 font-medium' : 'text-slate-500'}>
+                        {/[0-9]/.test(password) ? '✓' : '•'} 1 number (0-9)
+                      </li>
+                    </ul>
+                  </div>
 
                   <Input
                     label="Confirm Password"
