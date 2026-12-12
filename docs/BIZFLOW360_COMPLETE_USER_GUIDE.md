@@ -1,66 +1,107 @@
-# BizFlow360 — Complete End-User Guide (New Screens & Flows)
+# BizFlow360 — Complete All-Module User Guide (English & தமிழ்)
 
 **Updated:** 2026-12-12  
-**Languages:** Simple English + Tamil (தமிழ்)
+**Target Audience:** Business Owners, Admins, Staff, Service Advisors, Teachers, Cashiers & Accountants
 
 ---
 
-## 1. Registration & Password Rules (`/register`)
-- **English:** Enter First Name, Last Name, Email, Password, and Confirm Password. Passwords must be **at least 8 characters** and include **1 uppercase letter (A-Z)**, **1 lowercase letter (a-z)**, and **1 number (0-9)**. Live green checkmarks show which rules are satisfied before clicking **Create Account**.
-- **தமிழ்:** புதிய Account உருவாக்கும்போது Password குறைந்தது **8 எழுத்துக்கள்**, **1 பெரிய எழுத்து (A-Z)**, **1 சிறிய எழுத்து (a-z)**, மற்றும் **1 எண் (0-9)** கொண்டிருக்க வேண்டும். Password type செய்யும்போதே கீழே பச்சை நிற ✓ குறியீடு காட்டும்.
+## 1. Getting Started: Register, Login, Organizations & Branches
+### A. Register (`/register`) & Login (`/login`)
+- **Create Account (`/register`):** Enter First Name, Last Name, Email, Password, and Confirm Password. Password must have **minimum 8 characters**, **1 uppercase (A-Z)**, **1 lowercase (a-z)**, and **1 number (0-9)** (shown with live green checkmarks).
+- **Sign In (`/login`):** Enter Email & Password. If you belong to multiple organizations, select your active workspace.
+- **Account Security (`/security`):** Update your profile or change your password safely.
+- **தமிழ்:** முதலில் `/register`-ல் கணக்கு உருவாக்கி `/login` மூலம் உள்நுழையவும். ஒன்றுக்கு மேற்பட்ட நிறுவனங்கள் இருந்தால் உங்கள் Organization-ஐத் தேர்வு செய்யலாம்.
+
+### B. Dashboard (`/`) & Organizations (`/organizations`) & Branches (`/branches`)
+- **Executive Dashboard (`/`):** Displays real-time organization KPIs (Active Branches, Team Members, Products, Sales, Purchases, Open Leads, Appointments, Employees, Projects, Documents, Garage Jobs, Tuition Students) and recent Audit Log activity.
+- **Organizations (`/organizations`):** Onboard a new organization (select Business Type such as Garage, Education/Tuition, Retail, Services, etc.) and switch between workspaces.
+- **Branches (`/branches`):** Create, edit, activate/deactivate branches, and set the Main HQ Branch.
 
 ---
 
-## 2. Workspace Administration — Settings, SMTP Email & Security (`/workspace-admin`)
-### A. Settings & Comms Tab
-1. **Operational & SMTP Setup:**
-   - **English:** Enter `Invoice Prefix`, `Fiscal Year Start Month`, `SMTP Host` (e.g., `smtp.gmail.com`), `SMTP Port` (`587`), `SMTP Username`, `SMTP Password / App Password`, `Sender Name`, `Sender Email`, and check **Use SSL / TLS**, then click **Save Settings**.
-   - **தமிழ்:** `Settings & Comms` tab-ல் உங்கள் email server விவரங்களை (`SMTP Host`, `Port`, `Username`, `App Password`, `Sender Email`) கொடுத்து **Save Settings** click செய்யவும். Password பாதுகாப்பாக சேமிக்கப்படும்.
-2. **Send Test Email & Email Delivery Logs:**
-   - **English:** Enter a recipient email in **Test SMTP Delivery** and click **Send Test Email**. Check the **Recent Email Logs** list below for `Sent` or `Failed` status.
-   - **தமிழ்:** **Send Test Email** மூலம் உடனே test mail அனுப்பி, கீழே உள்ள logs-ல் `Sent` ஆனதா என்று பார்க்கலாம்.
-3. **Notification Templates:** Create reusable templates (e.g. `INVOICE_ISSUED`) for Email/SMS/WhatsApp.
-
-### B. Usage, API & Sessions Tab
-- **Plan Usage & Limits:** View active users vs. `MaxUsers`, active branches vs. `MaxBranches`, and remaining trial days.
-- **Organization API Keys:** Generate API keys (raw secret shown once) or revoke existing keys.
-- **Outbound Webhooks:** Add webhook URLs and enable/disable event delivery.
-- **Recent Login Sessions:** Monitor recent user logins and IP addresses.
+## 2. Core SaaS — Workspace Administration (`/workspace-admin`)
+1. **Organization Profile:** Update organization name, contact email, phone, tax/GST number.
+2. **Team & Roles:** Invite team members, assign roles (`Owner`, `Admin`, `Manager`, `Staff`, `Accountant`, `Viewer`), activate/deactivate users, and review the role permission matrix.
+3. **Subscription & Modules:** View current plan, switch subscription plans, and see included module entitlements.
+4. **Settings & Comms:**
+   - Configure `Invoice Prefix`, `Fiscal Year Start Month`, **SMTP Email** (`Host`, `Port`, `Username`, `App Password`, `Sender Name`, `Sender Email`, `Use SSL/TLS`), SMS & WhatsApp provider names.
+   - Use **Send Test Email** to verify SMTP delivery and check **Recent Email Logs** (`Sent` / `Failed`).
+   - Create/manage reusable **Notification Templates**.
+5. **Usage, API & Sessions:** Monitor user/branch limits vs. plan quota, generate/revoke **API Keys**, configure **Outbound Webhooks**, and inspect **Recent Login Sessions**.
+6. **Audit Logs:** Searchable organization audit trail (`300ms` debounced search).
 
 ---
 
-## 3. Document Management — Upload & Send via Email (`/documents`)
-- **English:**
-  1. Click **Upload Document** to store PDF, PNG, JPG, CSV, XLSX, or DOCX files (max 10 MB).
-  2. Click **Send Email** on any document row.
-  3. Enter **Recipient Email**, **Subject**, and **Message**, then click **Send Email**. The stored file is attached automatically and logged in Email Delivery Logs.
-  4. Click **Archive** to soft-delete a document without losing audit history.
-- **தமிழ்:**
-  1. **Upload Document** மூலம் file-ஐ சேமிக்கவும்.
-  2. எந்த document-ஐயும் email அனுப்ப அதன் அருகில் உள்ள **Send Email** button-ஐ click செய்யவும்.
-  3. பெறுநர் Email, Subject, Message கொடுத்து அனுப்பினால் file attachment-உடன் mail போகும்.
+## 3. Garage Management (`/customers`, `/garage`, `/garage/workshop`)
+1. **Customers & Vehicles (`/customers`):** Add/edit customers, search by name/phone, register vehicles under customers (registration number auto-uppercase), and view full **Vehicle Service History**.
+2. **Job Cards (`/garage`, `/garage/job-cards/:id`):**
+   - Select Branch, Customer, Vehicle, enter complaint, technician, expected delivery, and add **Labour** & **Spare Parts** line items.
+   - Update job status (`Open` → `In Progress` → `Waiting for Parts` → `Completed` → `Delivered` / `Cancelled`) with full timestamped status history.
+   - Generate **Invoice** (server-calculated totals, discount, tax), open **Printable Invoice**, and record **Full or Partial Payments** (`Cash`, `UPI`, `Card`, `Bank Transfer`) with automatic balance tracking.
+3. **Garage Workshop Pro (`/garage/workshop`):**
+   - **Workshop Overview:** Active/waiting jobs, pending estimates, total workshop billed, and technician workload breakdown.
+   - **Service Packages:** Standardized canned jobs with default labour/parts rates.
+   - **DVI Inspections:** Digital Vehicle Inspection checklists (`Pass` / `Attention` / `Urgent`).
+   - **Estimates & Approvals:** Create customer estimates and track `Draft` / `Sent` / `Approved` / `Declined`.
+   - **Service Reminders:** Track due dates and odometer service reminders.
 
 ---
 
-## 4. Garage Workshop Pro (`/garage/workshop`)
-- **Workshop Overview:** View Open/In-Progress jobs, Waiting for Parts count, Pending Estimates, Total Workshop Billed, and per-technician workload.
-- **Service Packages:** Create standardized labour + parts packages (canned jobs) with active/inactive status.
-- **DVI Inspections:** Record Digital Vehicle Inspections linked to a Job Card (`Pass` / `Attention` / `Urgent` check items).
-- **Estimates & Approvals:** Create customer estimates for a Job Card and mark them `Sent`, `Approved`, or `Declined`.
-- **Service Reminders:** Track upcoming vehicle service due dates and odometer reminders.
+## 4. Tuition Centre Management (`/tuition/*`)
+1. **Institute Profile (`/tuition/institute-profile`):** Configure institute name, phone, address, receipt header/footer, and signature label for PDF receipts.
+2. **Masters (`/tuition/masters`):** Manage Classes (1–12), Subjects, Course Categories, Academic Years, Batch Types, Fee Types, Payment Methods, Exam Types, Grade Scales, Guardian Relationships, and Student Types (soft delete & restore supported).
+3. **Students & Guardians (`/tuition/students`, `/tuition/guardians`):** Admit school students (guardian mandatory) or adult coaching students (guardian optional), search/filter via API, edit inline, deactivate/restore, and view 7-tab Student Details.
+4. **Courses, Teachers, Batches & Enrollments (`/tuition/courses`, `/tuition/teachers`, `/tuition/batches`, `/tuition/enrollments`):** Manage courses, subjects, teachers, batches, simultaneous multi-course/batch enrollments, and **Batch Transfers** with audit history.
+5. **Attendance & Absent Alerts (`/tuition/attendance`):** Create batch sessions, mark Present/Absent/Late/Leave, view daily/monthly/low-attendance reports, and click **Absent Alerts** to send pre-filled WhatsApp parent notifications.
+6. **Fees, Invoices, Payments & Scholarships (`/tuition/fees`, `/tuition/payments`):** Generate separate or consolidated monthly invoices, apply discounts/scholarships, record partial/full payments with multi-invoice allocation, download **PDF Receipts**, and share fee reminders via WhatsApp.
+7. **Exams, Timetable, Notices & Reports (`/tuition/exams`, `/tuition/notices`, `/tuition`):** Schedule exams, enter marks with automatic grade/rank calculation, view student progress, publish notices, and export **PDF / Excel (CSV)** reports.
 
 ---
 
-## 5. Operations Pro Analytics & Global Search (`/operations-pro`)
-- **Global Organization Search:** Search across Garage customers, Tuition students, Inventory SKUs, CRM leads, Projects, and Documents from one search bar and jump directly to the record.
-- **Inventory Valuation & Reorder Alerts:** View total stock value and low-stock products below reorder level.
-- **CRM Pipeline & Forecast:** View total pipeline value and probability-weighted sales forecast by deal stage.
-- **Financial Statements & Aging:** View live **Net Profit (P&L)**, **Total Assets (Balance Sheet)**, and **AR / AP Net Position**.
-- **Expiring Documents:** Track documents expiring within the next 30 days.
+## 5. Inventory & Stock Management (`/inventory`)
+- **Catalogue & Warehouses:** Manage Categories, Brands, Units of Measure, Warehouses (per branch), and Products (SKU, Barcode, Cost/Selling Price, Tax Rate, Reorder Level).
+- **Stock Operations:** View real-time **Warehouse Stock**, post **Stock Adjustments** (opening stock, damage, audit), execute **Stock Transfers** between warehouses, and inspect the immutable **Stock Ledger**.
+- **Pro Features (`/operations-pro`):** Reorder Alerts for low stock, Stock Valuation report, Cycle Stock Counts, and Batch/Lot expiry tracking.
 
 ---
 
-## 6. Tuition Centre — Additional Flows
-- **Batch Transfers:** Transfer an active student enrollment to another batch of the same course with effective date and reason (`POST /api/tuition/batch-transfers`).
-- **Scholarships & Discounts:** Create percentage or fixed scholarship rules (`POST /api/tuition/scholarships`).
-- **Exam Timetable & Student Progress:** View upcoming exam schedules and track student percentage/grade progression across exams.
+## 6. Purchase & Supplier Management (`/purchase`)
+- **Suppliers:** Create and manage supplier profiles and outstanding balances.
+- **Procure-to-Pay:** Create **Purchase Requisitions** → **Purchase Orders (PO)** → Approve PO → record **Goods Receipt Notes (GRN)** (automatically increments Inventory Stock & Stock Ledger) → generate **Purchase Bills** → record **Supplier Payments** and **Purchase Returns**.
+
+---
+
+## 7. Sales & POS Management (`/sales`)
+- **Customers, Orders & Invoices:** Manage Sales Customers, create **Sales Quotations**, **Sales Orders**, and **Sales Invoices** (automatically deducts Inventory Stock & posts to Stock Ledger), and record partial/full customer payments.
+- **POS Shifts & Returns:** Open/close **POS Cashier Shifts** with cash float & variance reconciliation, and process **Sales Returns** (restores stock).
+
+---
+
+## 8. CRM (`/crm`) & Appointments (`/appointments`)
+- **CRM (`/crm`):** Capture Leads, move pipeline stages (`New` → `Contacted` → `Qualified` → `Proposal` → `Won` / `Lost`), manage **CRM Deals**, log activities, convert won leads to customers, and view Pipeline Forecast (`/operations-pro`).
+- **Appointments (`/appointments`):** Manage Service Catalog, configure **Staff Working Schedules** & **Holidays**, query conflict-free **Available Slots**, create bookings, reschedule, and update status (`Scheduled`, `Confirmed`, `Completed`, `Cancelled`).
+
+---
+
+## 9. Accounting & Finance (`/accounting`)
+- **Chart of Accounts & Journals:** Manage Asset, Liability, Equity, Income, and Expense accounts; post balanced double-entry **Journal Entries** and reversals.
+- **Financial Reports & Expenses:** View **Trial Balance**, **Profit & Loss (P&L)**, **Balance Sheet**, **AR / AP Aging**, and submit/approve **Expense Claims**.
+
+---
+
+## 10. HR & Payroll (`/hr`)
+- **Employees & Attendance:** Maintain employee directory, departments, designations, daily **Attendance & Shift Logs** (with overtime), and **Leave Requests** (Approve/Reject).
+- **Loans & Payroll:** Manage **Employee Loans/Advances**, generate **Payroll Runs**, view Payslips, and approve payroll (automatically posts double-entry salary journal to Accounting).
+
+---
+
+## 11. Project & Task Management (`/projects`)
+- **Projects & Tasks:** Create projects with branch, start/due dates, and status; add tasks with priority and assignees; log hours and update task statuses.
+- **Milestones & Timesheets:** Track **Project Milestones**, log billable/non-billable **Timesheets**, and view **Project Budget Summary**.
+
+---
+
+## 12. Document Management (`/documents`) & Executive Reports (`/reports`, `/operations-pro`)
+- **Documents (`/documents`):** Upload files (PDF, PNG, JPG, CSV, XLSX, DOCX up to 10 MB), organize with Folders/Tags/Expiry metadata, click **Send Email** to email any document as an attachment via SMTP, or **Archive** (soft delete).
+- **Executive Reports (`/reports`):** Real-time cross-module KPI overview.
+- **Operations Pro & Global Search (`/operations-pro`):** Search across Garage, Tuition, Inventory, CRM, Projects, and Documents in one place, plus Inventory Valuation, CRM Forecast, P&L, Balance Sheet, and Expiring Documents alerts.
